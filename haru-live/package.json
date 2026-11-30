@@ -1,0 +1,19 @@
+{
+  "name": "haru-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Haru - AI VTuber co-host for TikTok LIVE (free, local)",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "live": "node src/main.js --mode live",
+    "test-offline": "node src/main.js --mode offline",
+    "read-only": "node src/main.js --mode readonly",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "tiktok-live-connector": "2.5.0",
+    "ws": "^8.18.2"
+  }
+}

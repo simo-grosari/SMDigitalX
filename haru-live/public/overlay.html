@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Haru captions</title>
+<style>
+  html,body{margin:0;background:transparent;overflow:hidden;font-family:"Segoe UI",system-ui,sans-serif}
+  #wrap{position:fixed;left:40px;right:40px;bottom:60px;display:flex;flex-direction:column;align-items:center;gap:14px}
+  #action{font-size:120px;line-height:1;opacity:0;transform:scale(.3);transition:all .35s cubic-bezier(.2,1.6,.4,1)}
+  #action.on{opacity:1;transform:scale(1)}
+  #bubble{max-width:960px;background:rgba(20,14,40,.88);border:4px solid #ff6ad5;border-radius:28px;padding:22px 30px;color:#fff;
+    font-size:44px;font-weight:700;line-height:1.25;box-shadow:0 10px 40px rgba(255,106,213,.45);opacity:0;transform:translateY(30px);transition:all .3s}
+  #bubble.on{opacity:1;transform:none}
+  #who{display:inline-block;background:#ff6ad5;color:#1a0f2e;border-radius:12px;padding:2px 14px;font-size:28px;margin-bottom:8px}
+  #q{color:#9fe8ff;font-size:36px;display:block;margin-bottom:6px}
+  #tag{position:fixed;top:24px;right:24px;background:rgba(20,14,40,.75);color:#fff;font:700 26px "Segoe UI",sans-serif;padding:8px 16px;border-radius:14px;border:2px solid #9fe8ff}
+  .dance{animation:dance .5s infinite alternate}@keyframes dance{from{transform:rotate(-15deg) scale(1)}to{transform:rotate(15deg) scale(1.15)}}
+  .spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .mega{animation:mega .4s infinite alternate}@keyframes mega{from{filter:drop-shadow(0 0 10px gold);transform:scale(1)}to{filter:drop-shadow(0 0 40px #ff6ad5);transform:scale(1.3)}}
+</style></head>
+<body>
+<div id="tag">🤖 Haru · AI VTuber</div>
+<div id="wrap"><div id="action"></div><div id="bubble"><span id="who">HARU</span><span id="q"></span><span id="text"></span></div></div>
+<script>
+const EMOJI={wave:'👋',heart:'💖',dance:'💃',spin:'🌀',special:'✨',mega:'🌟',talk:''};
+const bubble=document.getElementById('bubble'),action=document.getElementById('action'),q=document.getElementById('q'),text=document.getElementById('text');
+const es=new EventSource('/events');
+es.addEventListener('say',e=>{
+  const s=JSON.parse(e.data);
+  if(!s.text){bubble.classList.remove('on');action.className='';return;}
+  const parts=(s.caption||s.text).split('\n');
+  q.textContent=parts.length>1?parts[0]:''; text.textContent=parts.length>1?parts.slice(1).join(' '):parts[0];
+  bubble.classList.add('on');
+  const em=EMOJI[s.action]||''; action.textContent=em; action.className=em?'on '+(['dance','spin','mega'].includes(s.action)?s.action:''):'';
+});
+es.addEventListener('state',e=>{const s=JSON.parse(e.data);if(!s.enabled){bubble.classList.remove('on');action.className='';}});
+</script></body></html>

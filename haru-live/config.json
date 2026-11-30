@@ -1,0 +1,56 @@
+{
+  "tiktokUser": "crazyedits25",
+  "port": 8777,
+
+  "timing": {
+    "minSecondsBetweenReplies": 5,
+    "minSecondsBetweenGreetings": 10,
+    "idleSecondsBeforeTalking": 40,
+    "minSecondsBetweenShareReminders": 180,
+    "maxQueuedQuestions": 6
+  },
+
+  "brain": {
+    "engine": "rules",
+    "ollamaUrl": "http://127.0.0.1:11434",
+    "ollamaModel": "llama3.2:3b",
+    "ollamaTimeoutSeconds": 8
+  },
+
+  "voice": {
+    "enabled": true,
+    "windowsVoiceContains": "Zira",
+    "rate": 1
+  },
+
+  "hotkeys": {
+    "stop": "F9",
+    "start": "F10"
+  },
+
+  "vtubeStudio": {
+    "enabled": false,
+    "url": "ws://127.0.0.1:8001",
+    "hotkeysByAction": {
+      "wave": "Wave",
+      "heart": "Heart",
+      "dance": "Dance",
+      "spin": "Spin",
+      "special": "Special",
+      "mega": "Mega"
+    }
+  },
+
+  "gifts": [
+    { "match": "rose",         "label": "Rose",          "action": "heart",   "say": "Thank you {name} for the rose! You're so sweet!" },
+    { "match": "tiktok",       "label": "TikTok",        "action": "wave",    "say": "Thank you {name} for the TikTok gift!", "hideInMenu": true },
+    { "match": "heart me",     "label": "Heart Me",      "action": "heart",   "say": "Aww, {name}! Heart right back at you!", "hideInMenu": true },
+    { "match": "finger heart", "label": "Finger Heart",  "action": "heart",   "say": "Finger heart from {name}! Love it, thank you!", "hideInMenu": true },
+    { "match": "donut",        "label": "Donut",         "action": "dance",   "say": "A donut from {name}! That means... dance time!" },
+    { "match": "doughnut",     "label": "Donut",         "action": "dance",   "say": "A donut from {name}! That means... dance time!", "hideInMenu": true },
+    { "match": "perfume",      "label": "Perfume",       "action": "spin",    "say": "{name}, thank you for the perfume! Spin for you!" },
+    { "minDiamonds": 99,       "label": "99+ coins",     "action": "special", "say": "Whoa, {name}! That's huge! Special anime pose just for you!" },
+    { "minDiamonds": 500,      "label": "500+ coins",    "action": "mega",    "say": "{name}!!! Legendary gift! Full transformation sequence, let's gooo!" },
+    { "default": true,         "label": "Any gift",      "action": "wave",    "say": "Thank you so much {name} for the {gift}!" }
+  ]
+}

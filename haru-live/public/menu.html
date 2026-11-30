@@ -1,0 +1,18 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Haru gift menu</title>
+<style>
+  html,body{margin:0;background:transparent;font-family:"Segoe UI",system-ui,sans-serif}
+  .card{margin:16px;width:470px;background:rgba(20,14,40,.85);border:3px solid #9fe8ff;border-radius:22px;padding:16px 18px;color:#fff}
+  h1{margin:0 0 10px;font-size:30px;color:#ff6ad5}
+  .row{display:flex;align-items:center;gap:12px;font-size:25px;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)}
+  .row:first-of-type{border-top:0}
+  .e{font-size:30px;width:40px;text-align:center}.g{font-weight:700;min-width:150px;white-space:nowrap}.t{opacity:.9;white-space:nowrap;font-size:22px}
+  .foot{margin-top:8px;font-size:18px;opacity:.7}
+</style></head>
+<body><div class="card"><h1>🎁 What Haru does</h1><div id="list"></div><div class="foot">Haru thanks everyone by name 💖</div></div>
+<script>
+fetch('/api/state').then(r=>r.json()).then(s=>{
+  document.getElementById('list').innerHTML=s.menu.map(m=>`<div class="row"><span class="e">${m.emoji}</span><span class="g"></span><span class="t"></span></div>`).join('');
+  document.querySelectorAll('.row').forEach((row,i)=>{row.querySelector('.g').textContent=s.menu[i].label;row.querySelector('.t').textContent=s.menu[i].text;});
+});
+</script></body></html>

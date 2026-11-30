@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haru panou</title>
+<style>
+  :root{--bg:#120c22;--card:#1d1535;--txt:#f3eefc;--mut:#a99cc8;--pink:#ff6ad5;--cyan:#9fe8ff;--red:#ff4d5e;--green:#2bd67b}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:16px "Segoe UI",system-ui,sans-serif;padding:16px}
+  h1{margin:0 0 4px;font-size:24px}.mut{color:var(--mut)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border-radius:16px;padding:16px}
+  .big{display:flex;gap:12px;margin:12px 0}
+  button{border:0;border-radius:12px;padding:12px 16px;font:700 16px inherit;cursor:pointer;color:#120c22;background:var(--cyan)}
+  .stop{background:var(--red);color:#fff;font-size:22px;flex:1;padding:18px}.start{background:var(--green);font-size:22px;flex:1;padding:18px}
+  #status{font-size:20px;font-weight:700}.on{color:var(--green)}.off{color:var(--red)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  input{flex:1;min-width:160px;padding:10px;border-radius:10px;border:1px solid #3b2f63;background:#0e0a1a;color:var(--txt);font:inherit}
+  #log{height:420px;overflow:auto;font:13px Consolas,monospace;background:#0e0a1a;border-radius:10px;padding:8px}
+  .l-haru{color:var(--pink)}.l-ignored,.l-blocked-output{color:#ff8b8b}.l-question{color:var(--cyan)}.l-gift{color:gold}.l-control{color:var(--green);font-weight:700}.l-raw-chat{color:#cfc6e6}
+  #say{min-height:60px;font-size:18px;color:var(--pink)}
+  .stats span{display:inline-block;margin-right:14px}
+</style></head>
+<body>
+<h1>🎛️ Panou Haru</h1>
+<div class="mut" id="meta">se conectează…</div>
+<div class="grid">
+  <div class="card">
+    <div id="status">…</div>
+    <div class="big"><button class="stop" onclick="api('stop')">⏹ OPREȘTE HARU (F9)</button><button class="start" onclick="api('start')">▶ PORNEȘTE HARU (F10)</button></div>
+    <div class="stats" id="stats"></div>
+    <h3>Ce spune Haru acum</h3><div id="say" class="card" style="background:#0e0a1a"></div>
+    <div id="testbox" hidden>
+      <h3>🧪 Test 1: comentarii și cadouri false</h3>
+      <div class="row"><button onclick="fake('join')">👤 Intră cineva</button><button onclick="fake('question')">❓ Întrebare</button><button onclick="fake('bad')">🚫 Mesaj urât</button><button onclick="auto()">⚡ Chat aglomerat (60s)</button></div>
+      <div class="row"><button onclick="gift('Rose',1)">🌹 Rose</button><button onclick="gift('Donut',30)">🍩 Donut</button><button onclick="gift('Perfume',20)">🌀 Perfume</button><button onclick="gift('Hand Hearts',100)">✨ 100 coins</button><button onclick="gift('Galaxy',1000)">🌟 Galaxy 1000</button></div>
+      <div class="row"><input id="name" placeholder="Nume (ex: SakuraFan)"><input id="text" placeholder="Scrie un comentariu fals…" onkeydown="if(event.key==='Enter')custom()"><button onclick="custom()">Trimite</button></div>
+    </div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Jurnal (ce citește, ce ignoră, ce spune)</h3><div id="log"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+function api(n,b){return fetch('/api/'+n,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b||{})}).then(r=>r.json())}
+function fake(kind,extra){return api('fake',Object.assign({kind},extra||{}))}
+function gift(giftName,diamonds){fake('gift',{giftName,diamonds,name:$('name').value||undefined})}
+function auto(){api('auto')}
+function custom(){const t=$('text').value.trim();if(!t)return;fake('question',{text:t,name:$('name').value||undefined});$('text').value=''}
+const es=new EventSource('/events');
+es.addEventListener('state',e=>{const s=JSON.parse(e.data);
+  const modes={offline:'TEST 1 – offline (comentarii false)',readonly:'TEST 2 – doar citire pe @'+s.account,live:'LIVE pe @'+s.account};
+  $('meta').textContent=modes[s.mode]+' · voce: '+(s.voice?'pornită':'oprită (doar text)');
+  $('status').innerHTML=s.enabled?'<span class="on">● Haru e PORNITĂ</span>':'<span class="off">● Haru e OPRITĂ</span>';
+  $('stats').innerHTML=`<span>💬 Răspunsuri: ${s.stats.answered}</span><span>🚫 Ignorate: ${s.stats.ignored}</span><span>🎁 Cadouri: ${s.stats.gifts}</span><span>👋 Salutați: ${s.stats.greeted}</span>`;
+  $('testbox').hidden=s.mode!=='offline';});
+es.addEventListener('say',e=>{const s=JSON.parse(e.data);if(s.text)$('say').textContent=s.text;});
+es.addEventListener('log',e=>{const l=JSON.parse(e.data);const d=document.createElement('div');d.className='l-'+l.kind;
+  d.textContent=new Date(l.at).toLocaleTimeString()+'  '+l.kind.padEnd(12)+' '+l.msg;const box=$('log');box.appendChild(d);
+  while(box.children.length>400)box.firstChild.remove();box.scrollTop=box.scrollHeight;});
+</script>
+</body></html>
